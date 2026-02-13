@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>ドコモ光 & home 5G 提案マスター</title>
+    
+    <style>
+        :root { 
+            --primary: #0050d0; /* ドコモ光ブルー */
+            --secondary: #e6f0ff; /* 淡い光背景 */
+            --accent: #ff3333; /* ドコモレッド（アクセント） */
+            --text: #003366; 
+            --card-bg: #ffffff;
+        }
+        body { font-family: "Helvetica Neue", Arial, sans-serif; background: var(--secondary); margin: 0; display: flex; flex-direction: column; align-items: center; min-height: 100vh; -webkit-user-select: none; color: var(--text); }
+        
+        header { 
+            background: linear-gradient(135deg, #003399 0%, #0050d0 100%); 
+            color: white; width: 100%; text-align: center; padding: 16px 0; 
+            box-shadow: 0 4px 15px rgba(0, 80, 208, 0.4); 
+            position: sticky; top: 0; z-index: 100; 
+            border-bottom: 2px solid #fff;
+        }
+        h1 { margin: 0; font-size: 1.1rem; letter-spacing: 0.05em; font-weight: bold; }
+        .update-info { font-size: 0.7rem; color: #cceeff; margin-top: 4px; font-weight: bold; opacity: 0.95; }
+        
+        .progress-container { width: 100%; background: #cceeff; height: 6px; }
+        #progress-bar { background: var(--accent); width: 0%; height: 100%; transition: 0.4s ease-out; }
+
+        .stat-area { font-size: 0.8rem; margin-top: 15px; opacity: 0.8; color: #003366; font-weight: bold; letter-spacing: 0.05em; }
+
+        .container { width: 90%; max-width: 400px; margin-top: 25px; perspective: 1000px; }
+        .card { width: 100%; height: 360px; position: relative; transform-style: preserve-3d; transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; }
+        .card.is-flipped { transform: rotateY(180deg); }
+        
+        .card-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 25px; box-sizing: border-box; border-radius: 16px; box-shadow: 0 10px 30px rgba(0, 80, 208, 0.15); background: var(--card-bg); color: #333; border: 1px solid #cceeff; }
+        
+        .card-front { border-top: 6px solid var(--primary); }
+        .card-back { transform: rotateY(180deg); background: #f8fbff; border: 3px solid var(--primary); }
+        
+        .cat-badge { position: absolute; top: 15px; left: 15px; background: var(--primary); padding: 4px 12px; border-radius: 20px; font-size: 0.7rem; color: white; font-weight: bold; letter-spacing: 0.05em; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .question { font-size: 1.2rem; font-weight: bold; line-height: 1.5; text-align: center; color: #003366; }
+        .answer { font-size: 1.1rem; line-height: 1.6; text-align: left; width: 100%; color: #333; }
+        .answer strong { color: var(--accent); border-bottom: 2px solid rgba(255, 51, 51, 0.2); }
+        
+        .tap-hint { margin-top: 25px; color: #99bbdd; font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; }
+
+        .controls { margin-top: 30px; display: flex; gap: 15px; width: 90%; max-width: 400px; }
+        button { flex: 1; padding: 16px; border: none; border-radius: 12px; cursor: pointer; font-weight: bold; font-size: 0.95rem; transition: 0.2s; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        button:active { transform: scale(0.96); }
+        .btn-check { background: var(--primary); color: white; }
+        .btn-next { background: #555; color: white; }
+        
+        .btn-reset { margin-top: 25px; background: transparent; color: #0050d0; text-decoration: underline; font-size: 0.75rem; border: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>ドコモ光 & home 5G 提案マスター</h1>
+    <div class="update-info">2026.2 最新施策対応版</div>
+</header>
+<div class="progress-container"><div id="progress-bar"></div></div>
+<div class="stat-area" id="stat-text">Ready...</div>
+
+<div class="container">
+    <div class="card" id="card" onclick="this.classList.toggle('is-flipped')">
+        <div class="card-face card-front">
+            <span class="cat-badge" id="cat-display">-</span>
+            <div class="question" id="q-display">タップして開始</div>
+            <div class="tap-hint">Tap to Flip</div>
+        </div>
+        <div class="card-face card-back">
+            <div class="answer" id="a-display">---</div>
+            <div class="tap-hint" style="color:var(--primary)">Back</div>
+        </div>
+    </div>
+</div>
+
+<div class="controls">
+    <button class="btn-check" onclick="markAsLearned()">覚えた</button>
+    <button class="btn-next" onclick="nextCard()">次へ</button>
+</div>
+
+<button class="btn-reset" onclick="resetProgress()">進捗リセット</button>
+
+<script>
+    const allData = [
+        // ■home 5Gの基本
+        { cat: "home5G", q: "「home 5G」の最大のメリットを一言で言うと？", a: "<strong>「コンセントに挿すだけ」</strong>で、その日からWi-Fiが使い放題になることです。" },
+        { cat: "home5G", q: "登録した住所以外（実家やホテルなど）に持ち運んで使える？", a: "<strong>使えません。</strong><br>GPSで監視されており、登録住所以外で使うと利用停止になります。（住所変更手続きが必要です）" },
+        { cat: "home5G", q: "3年縛りなどの「契約期間」はある？", a: "ありません。<br>いつ解約しても<strong>違約金は0円</strong>です。" },
+        { cat: "home5G", q: "短期解約時に注意すべき「本体代金」の罠は？", a: "「月々サポート（36回割引）」で購入した場合、3年未満で解約すると<strong>残債の支払い</strong>が発生します。<br>（一括購入の場合は発生しません）" },
+        { cat: "home5G", q: "スマホとのセット割（home 5G セット割）の割引額は？", a: "「ドコモMAX」や「ドコモmini（3GB〜）」なら、<strong>1,210円/月</strong> 割引されます。" },
+
+        // ■ドコモ光（1G/10G）
+        { cat: "ドコモ光", q: "「ドコモ光 1ギガ」と「10ギガ」の決定的な違いは？", a: "最高速度の違いはもちろん、<strong>「対応ルーター」や「提供エリア」</strong>が異なる点です。" },
+        { cat: "ドコモ光", q: "10ギガを契約しても、Wi-Fiルーターが古いとどうなる？", a: "ルーターやLANケーブル等の<strong>周辺機器が対応していないと速度が出ません</strong>。<br>（PC側の対応確認や、CAT6A以上のケーブルが必要です）" },
+        { cat: "ドコモ光", q: "他社光（フレッツ系）から乗り換える時の手続き「事業者変更」の注意点は？", a: "基本的に<strong>「1ギガプラン」同士</strong>なら工事不要で移行できますが、10ギガへの変更は工事が必要なケースが多いです。" },
+        { cat: "工事費", q: "新規工事費は「無料」になる？", a: "現在は「一括0円」ではなく、工事費分を<strong>「dポイント（期間・用途限定）で毎月還元」</strong>して実質無料にする施策が中心です。" },
+
+        // ■プロバイダ・オプション
+        { cat: "プロバイダ", q: "おすすめのプロバイダはどこ？（安心メールパック提案のため）", a: "<strong>「@nifty」</strong>です。<br>高性能ルーターレンタルがあり、家族の機器補償（安心メールパック）の提案にも繋げやすいです。" },
+        { cat: "TV", q: "「ドコモ光テレビオプション」のメリットは？", a: "アンテナ不要で地デジ・BSが見られるため、<strong>家の外観がスッキリ</strong>し、台風でアンテナが倒れる心配もありません。" },
+        { cat: "速度", q: "夜間のネットが遅いという人への提案（IPv6）は？", a: "「IPoE（IPv6）」対応のプロバイダ（@nifty等）なら、<strong>混雑するルートを避けて通信する</strong>ので、夜でもサクサク繋がります。" },
+        { cat: "セット割", q: "セット割（ドコモ光セット割）を組むための条件は？", a: "ドコモの対象プラン（MAX/mini等）と、ドコモ光の契約者名義が<strong>「同一ファミリー割引グループ」</strong>内にあることです。" },
+
+        // ■獲得トーク・クロージング
+        { cat: "獲得", q: "「アパートだから工事できない」と言われたら、すぐhome 5Gを勧める？", a: "いいえ。まず<strong>エリア検索（提供確認）</strong>を行います。<br>お客様の思い込みで「できない」と思っているだけのケースが多いです。" },
+        { cat: "獲得", q: "「今のネットで特に困ってない」と言われたら？", a: "「速度は良くても、料金はどうですか？ドコモにまとめれば<strong>スマホ代が家族全員1,210円安くなる</strong>ので、通信費の総額が下がります。」" },
+        { cat: "獲得", q: "「違約金がかかるから変えられない」と言われたら？", a: "「ドコモ光なら、他社の違約金を<strong>dポイントで還元（補填）</strong>するキャンペーンがあります」と伝えます。" },
+        { cat: "価値", q: "結論、光・home 5Gをお客様に提案する最大の価値は？", a: "高速通信による快適さはもちろん、セット割によって<strong>「家計全体の通信費を永続的に下げること」</strong>です。" }
+    ];
+
+    const STORAGE_KEY = 'docomoHikari_v2026';
+
+    let learnedIndexes = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    let currentIndex = 0;
+
+    function updateDisplay() {
+        const remaining = allData.filter((_, i) => !learnedIndexes.includes(i));
+        const progress = (learnedIndexes.length / allData.length) * 100;
+        
+        document.getElementById('progress-bar').style.width = progress + '%';
+        document.getElementById('stat-text').textContent = `習得済み: ${learnedIndexes.length} / 全${allData.length}問`;
+
+        if (remaining.length === 0) {
+            document.getElementById('cat-display').textContent = "HIKARI MASTER";
+            document.getElementById('q-display').innerHTML = "固定回線獲得の知識を<br>完全習得しました！";
+            document.getElementById('a-display').innerHTML = "お客様の「家計の節約」と<br>「快適なネット環境」を実現する<br>最高の提案をしてください。";
+            document.getElementById('card').classList.remove('is-flipped');
+            return;
+        }
+
+        while (learnedIndexes.includes(currentIndex)) {
+            currentIndex = (currentIndex + 1) % allData.length;
+        }
+
+        const data = allData[currentIndex];
+        document.getElementById('cat-display').textContent = data.cat;
+        document.getElementById('q-display').innerHTML = data.q;
+        document.getElementById('a-display').innerHTML = data.a;
+        document.getElementById('card').classList.remove('is-flipped');
+    }
+
+    function markAsLearned() {
+        if (!learnedIndexes.includes(currentIndex)) {
+            learnedIndexes.push(currentIndex);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(learnedIndexes));
+            nextCard();
+        }
+    }
+
+    function nextCard() {
+        currentIndex = (currentIndex + 1) % allData.length;
+        updateDisplay();
+    }
+
+    function resetProgress() {
+        if (confirm('進捗をリセットして最初から学習しますか？')) {
+            learnedIndexes = [];
+            localStorage.removeItem(STORAGE_KEY);
+            currentIndex = 0;
+            updateDisplay();
+        }
+    }
+
+    updateDisplay();
+</script>
+</body>
+</html>
